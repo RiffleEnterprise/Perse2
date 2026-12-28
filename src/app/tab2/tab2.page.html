@@ -5,27 +5,30 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-card *ngFor ="let favorite of favorites">
-    <ion-grid>
-      <ion-row>
-        <ion-col size="10" class="info-column">
-          <h4>{{favorite.title}}</h4>
-          <h4>{{favorite.desc}}</h4>
-        </ion-col>
-        <ion-col>
-          <ion-button (click)="load(favorite)" tab="tab1" color="tertiary">
-            <ion-icon name="search-sharp"></ion-icon>
-          </ion-button>
-        </ion-col>
-        <ion-col class="button-column">
-          <ion-button (click)="removeFavorite(favorite)" color = "danger" id="favorite">
-            <ion-icon  name="trash-sharp"></ion-icon>
-          </ion-button>
-        </ion-col>
-      </ion-row>
-    </ion-grid>
+  @for (favorite of favorites; track favorite) {
+    <ion-card>
+      <ion-grid>
+        <ion-row>
+          <ion-col size="10" class="info-column">
+            <h4>{{favorite.title}}</h4>
+            <h4>{{favorite.desc}}</h4>
+          </ion-col>
+          <ion-col>
+            <ion-button (click)="load(favorite)" aria-label="View favorite" tab="tab1" color="tertiary">
+              <ion-icon name="search-sharp"></ion-icon>
+            </ion-button>
+          </ion-col>
+          <ion-col class="button-column">
+            <ion-button (click)="removeFavorite(favorite)" aria-label="Delete favorite" color = "danger" id="favorite">
+              <ion-icon  name="trash-sharp"></ion-icon>
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card>
+  }
 
-  </ion-card>
-
-  <app-explore-container *ngIf="empty" name="You Don't Have Any Favorites"></app-explore-container>
+  @if (empty) {
+    <app-explore-container name="You Don't Have Any Favorites"></app-explore-container>
+  }
 </ion-content>

@@ -1,0 +1,28 @@
+appId: com.dylanriffle.perse.agent
+---
+# Adds a favorite, checks it survives a restart, opens it and deletes it.
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: ".*4UBB.*"
+    timeout: 30000
+- tapOn: "Add to favorites"
+- assertVisible: "Remove from favorites"
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ".*4UBB.*"
+    timeout: 30000
+- tapOn: "Favorites tab"
+# iOS asks for tracking permission the first time the ad banner loads.
+- tapOn:
+    text: "Ask App Not to Track"
+    optional: true
+- assertVisible: ".*DNA POLYMERASE BETA.*"
+- tapOn: "View favorite"
+- extendedWaitUntil:
+    visible: ".*4UBB.*"
+    timeout: 30000
+- tapOn: "Favorites tab"
+- tapOn: "Delete favorite"
+- assertVisible: "You Don't Have Any Favorites"

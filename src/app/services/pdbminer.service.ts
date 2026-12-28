@@ -1,5 +1,6 @@
-import { Injectable, Query } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -12,7 +13,7 @@ export class PdbminerService {
   async lookFor(text) {
     try {
       console.log('text = ' + text);
-      return await this.http.get('https://search.rcsb.org/rcsbsearch/v2/query', {
+      return await firstValueFrom(this.http.get<any>('https://search.rcsb.org/rcsbsearch/v2/query', {
         params: {
           json: JSON.stringify(
             {
@@ -26,7 +27,7 @@ export class PdbminerService {
               }
             })
         }
-      }).toPromise();
+      }));
     }
     catch {
       console.log('here');

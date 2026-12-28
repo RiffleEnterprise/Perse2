@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Perse</string>
+    <string name="title_activity_main">Perse</string>
+    <string name="package_name">com.dylanriffle.perse.agent</string>
+    <string name="custom_url_scheme">com.dylanriffle.perse.agent</string>
+    <string name="admob_app_id">ca-app-pub-7436607995177518~6321832439</string>
+</resources>

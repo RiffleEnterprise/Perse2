@@ -1,0 +1,13 @@
+appId: com.dylanriffle.perse.agent
+---
+# Loads the default structure and switches representations.
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: ".*4UBB.*"
+    timeout: 30000
+- tapOn: "Lines"
+- tapOn: "Spheres"
+- tapOn: "Balls and Sticks"
+- tapOn: "Cartoon"
+- takeScreenshot: viewer

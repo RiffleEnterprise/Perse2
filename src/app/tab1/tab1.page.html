@@ -6,7 +6,9 @@
   <!-- protien viewer -->
   <div id="viewer"></div>
   <!-- loading image -->
-  <img *ngIf="loading" class="loading" src= "../../assets/perselogo.png">
+  @if (loading) {
+    <img class="loading" src= "../../assets/perselogo.png">
+  }
   <!-- user interface -->
   <ion-grid id= "options" slot="fixed">
     <ion-row>
@@ -18,7 +20,7 @@
       <ion-col>
         <ion-button class = "button" solid outline (click)="lines()" size="medium" color="tertiary">Lines</ion-button>
       </ion-col>
-      </ion-row>
+    </ion-row>
     <ion-row>
       <ion-col>
         <ion-button class = "button" ion-button solid outline (click)="spheres()" size="medium" color="tertiary">Spheres</ion-button>
@@ -33,36 +35,42 @@
 
   <ion-grid id="navigate" slot="fixed">
     <ion-row id="navigate-row">
-        <ion-col>
-            <ion-button color="tertiary" id="next" (click)="prevPdb()" class = "button" > < </ion-button>
-        </ion-col>
-        <ion-col>
-            <h1 style="color: black;" id = "counter">{{currentPdb}}/{{totalPdbs}}</h1>
-        </ion-col>
-        <ion-col>
-            <ion-button color="tertiary" (click)="this.nextPdb()" id="prev" class = "button" > > </ion-button>
-        </ion-col>
+      <ion-col>
+        <ion-button color="tertiary" id="next" aria-label="Previous result" (click)="prevPdb()" class = "button" > < </ion-button>
+      </ion-col>
+      <ion-col>
+        <h1 style="color: black;" id = "counter">{{currentPdb}}/{{totalPdbs}}</h1>
+      </ion-col>
+      <ion-col>
+        <ion-button color="tertiary" (click)="this.nextPdb()" id="prev" aria-label="Next result" class = "button" > > </ion-button>
+      </ion-col>
     </ion-row>
   </ion-grid>
 
   <ion-grid id="info" slot="fixed">
     <ion-row>
-            <h1>{{this.structureTitle}}</h1>
+      <h1>{{this.structureTitle}}</h1>
     </ion-row>
     <ion-row>
-            <p>{{this.structureDesc}}</p>
+      <p>{{this.structureDesc}}</p>
     </ion-row>
   </ion-grid>
   <ion-grid>
     <ion-row>
-      <ion-searchbar *ngIf="popSearch" placeholder="Protein Name or pdb ID" color = "tertiary" animated [(ngModel)]="searchQuery" 
-                      (search)="search($event,true)" id="searchText"></ion-searchbar>
-      <ion-button *ngIf="!favorite" (click)="addFavorite()" color = "tertiary" id="favorite">
-        <ion-icon  name="heart-outline"></ion-icon>
-      </ion-button>
-      <ion-button *ngIf="favorite" (click)="removeFavorite()" color = "tertiary"  id="favorite">
-        <ion-icon  name="heart-sharp"></ion-icon>
-      </ion-button>
+      @if (popSearch) {
+        <ion-searchbar placeholder="Protein Name or pdb ID" color = "tertiary" animated [(ngModel)]="searchQuery"
+        (search)="search($event,true)" id="searchText"></ion-searchbar>
+      }
+      @if (!favorite) {
+        <ion-button (click)="addFavorite()" aria-label="Add to favorites" color = "tertiary" id="favorite">
+          <ion-icon  name="heart-outline"></ion-icon>
+        </ion-button>
+      }
+      @if (favorite) {
+        <ion-button (click)="removeFavorite()" aria-label="Remove from favorites" color = "tertiary"  id="favorite">
+          <ion-icon  name="heart-sharp"></ion-icon>
+        </ion-button>
+      }
     </ion-row>
   </ion-grid>
 </ion-content>

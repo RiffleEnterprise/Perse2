@@ -1,25 +1,26 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { IonicModule } from '@ionic/angular';
-import { ExploreContainerComponentModule } from '../explore-container/explore-container.module';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { IonicModule } from '@ionic/angular/lazy';
 
+import { FavoriteService } from '../services/favorite.service';
+import { Tab2PageModule } from './tab2.module';
 import { Tab2Page } from './tab2.page';
 
 describe('Tab2Page', () => {
-  let component: Tab2Page;
   let fixture: ComponentFixture<Tab2Page>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [Tab2Page],
-      imports: [IonicModule.forRoot(), ExploreContainerComponentModule]
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [IonicModule.forRoot(), Tab2PageModule],
+      providers: [provideRouter([]), { provide: FavoriteService, useValue: { getFavorites: () => [] } }],
     }).compileComponents();
-
     fixture = TestBed.createComponent(Tab2Page);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  }));
+  });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('shows the empty state without favorites', () => {
+    fixture.componentInstance.ionViewWillEnter();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.empty).toBe(true);
+    expect(fixture.nativeElement.querySelector('app-explore-container')).toBeTruthy();
   });
 });

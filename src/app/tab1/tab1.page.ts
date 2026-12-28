@@ -1,19 +1,21 @@
-import { Component,ElementRef, ViewChildren} from '@angular/core';
-import { Platform } from '@ionic/angular';
+import { Component, ElementRef, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
+import { Platform } from '@ionic/angular/lazy';
 import {PdbminerService} from '../services/pdbminer.service'
 import {Pdb} from '../data/pdb'
 import {FavoriteService} from '../services/favorite.service'
 import {PdbfocusService} from '../services/pdbfocus.service'
-import { AlertController } from '@ionic/angular';
-import { Keyboard } from '@ionic-native/keyboard/ngx';
-const pv= require('bio-pv/bio-pv.min')
+import { AlertController } from '@ionic/angular/lazy';
+import { Capacitor } from '@capacitor/core';
+import { Keyboard } from '@capacitor/keyboard';
+import pv from 'bio-pv/bio-pv.min';
 
 
 @Component({
-  selector: 'app-tab1',
-  templateUrl: 'tab1.page.html',
-  styleUrls: ['tab1.page.scss'],
-  providers: [Keyboard]
+    selector: 'app-tab1',
+    templateUrl: 'tab1.page.html',
+    styleUrls: ['tab1.page.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 /*
 ----The viewer to display molecules----
@@ -47,8 +49,7 @@ export class Tab1Page {
     private pdbminer:PdbminerService,
     private platform:Platform,
     private pdbFocusService:PdbfocusService,
-    private alertController: AlertController,
-    private keyboard:Keyboard
+    private alertController: AlertController
     ){}
   
   ngOnInit(){
@@ -75,7 +76,9 @@ export class Tab1Page {
 
   async search(event,first){
     this.loading = true
-    this.keyboard.hide()
+    if (Capacitor.isNativePlatform()) {
+      Keyboard.hide()
+    }
     var results = await this.pdbminer.lookFor(this.searchQuery).then(response =>{
         console.log(response)
         if(response == null){
@@ -158,8 +161,6 @@ export class Tab1Page {
     console.log('https://files.rcsb.org/view/'+  this.structureId +'.pdb')
 
     xhr.open('GET', 'https://files.rcsb.org/view/'+  this.structureId +'.pdb');
-
-    xhr.setRequestHeader('Content-type', 'application/x-pdb');
 
     var self = this
     xhr.onreadystatechange = await function() {

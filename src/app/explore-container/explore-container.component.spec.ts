@@ -1,24 +1,15 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { IonicModule } from '@ionic/angular';
+import { TestBed } from '@angular/core/testing';
 
+import { ExploreContainerComponentModule } from './explore-container.module';
 import { ExploreContainerComponent } from './explore-container.component';
 
 describe('ExploreContainerComponent', () => {
-  let component: ExploreContainerComponent;
-  let fixture: ComponentFixture<ExploreContainerComponent>;
-
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ ExploreContainerComponent ],
-      imports: [IonicModule.forRoot()]
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(ExploreContainerComponent);
-    component = fixture.componentInstance;
+  it('shows its name', async () => {
+    await TestBed.configureTestingModule({ imports: [ExploreContainerComponentModule] }).compileComponents();
+    const fixture = TestBed.createComponent(ExploreContainerComponent);
+    fixture.componentRef.setInput('name', 'Empty');
     fixture.detectChanges();
-  }));
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('strong').textContent).toBe('Empty');
   });
 });

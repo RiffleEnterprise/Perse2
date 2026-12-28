@@ -1,0 +1,18 @@
+appId: com.dylanriffle.perse.agent
+---
+# Full-text search against RCSB, then pages through the results.
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: ".*4UBB.*"
+    timeout: 30000
+- tapOn: "Protein Name or pdb ID"
+- inputText: "insulin"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "1/10"
+    timeout: 30000
+- tapOn: "Next result"
+- assertVisible: "2/10"
+- tapOn: "Previous result"
+- assertVisible: "1/10"

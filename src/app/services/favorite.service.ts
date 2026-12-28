@@ -26,7 +26,7 @@ export class FavoriteService {
   }
 
   favoritesContains(favorite){
-    return (this.favorites.some(elm => {return JSON.stringify(elm) === JSON.stringify(favorite)}))
+    return ((this.favorites || []).some(elm => {return JSON.stringify(elm) === JSON.stringify(favorite)}))
   }
 
   async loadData(){
