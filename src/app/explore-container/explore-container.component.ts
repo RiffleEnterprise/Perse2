@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
     selector: 'app-explore-container',
@@ -7,11 +7,6 @@ import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class ExploreContainerComponent implements OnInit {
+export class ExploreContainerComponent {
   @Input() name: string;
-
-  constructor() { }
-
-  ngOnInit() {}
-
 }

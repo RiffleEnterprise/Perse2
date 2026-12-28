@@ -7,8 +7,4 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class TabsPage {
-
-  constructor() {}
-
-}
+export class TabsPage {}

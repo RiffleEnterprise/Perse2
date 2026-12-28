@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 import { Storage } from '@ionic/storage-angular';
-import pv from 'bio-pv/bio-pv.min';
+import pv, { Structure, Viewer } from 'bio-pv/bio-pv.min';
 
 import { Tab1PageModule } from './tab1.module';
 import { Tab1Page } from './tab1.page';
@@ -11,13 +11,13 @@ import { Tab1Page } from './tab1.page';
 describe('Tab1Page', () => {
   let component: Tab1Page;
   let fixture: ComponentFixture<Tab1Page>;
-  let viewer: any;
+  let viewer: Record<'clear' | 'cartoon' | 'lines', ReturnType<typeof vi.fn>>;
 
   beforeEach(async () => {
     // jsdom has no WebGL
     viewer = { clear: vi.fn(), cartoon: vi.fn(), lines: vi.fn() };
-    vi.spyOn(pv, 'Viewer').mockReturnValue(viewer);
-    const store = { get: async () => [], set: async () => {} };
+    vi.spyOn(pv, 'Viewer').mockReturnValue(viewer as unknown as Viewer);
+    const store = { get: async () => [], set: async () => undefined };
     await TestBed.configureTestingModule({
       imports: [IonicModule.forRoot(), Tab1PageModule],
       providers: [provideRouter([]), provideHttpClient(), { provide: Storage, useValue: { create: async () => store } }],
@@ -35,7 +35,7 @@ describe('Tab1Page', () => {
   });
 
   it('switches representation', () => {
-    component.structure = {};
+    component.structure = {} as Structure;
     component.lines();
     expect(viewer.lines).toHaveBeenCalledWith('structure', component.structure);
   });

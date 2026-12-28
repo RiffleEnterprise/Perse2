@@ -16,9 +16,9 @@ import { Platform } from '@ionic/angular/lazy';
 export class Tab2Page {
   
   favorites
-  empty:boolean = true
+  empty = true
   //for admob
-  admobSetup:boolean = false
+  admobSetup = false
   // the banner overlays the web view, so the page is pushed down by its height
   @HostBinding('style.paddingTop.px') bannerHeight = 0
 
@@ -47,10 +47,6 @@ export class Tab2Page {
       : 'ca-app-pub-7436607995177518/3835470248'
     await AdMob.showBanner({ adId, position: BannerAdPosition.TOP_CENTER })
     this.admobSetup=true
-  }
-
-  ngOnInit(){
-
   }
 
   ionViewWillEnter(){

@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Storage } from '@ionic/storage-angular';
-import { Pdb } from '../data/pdb'
 
 //favorite takes id string instead of pdb interface
 

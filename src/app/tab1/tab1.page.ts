@@ -1,13 +1,13 @@
-import { Component, ElementRef, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { Platform } from '@ionic/angular/lazy';
 import {PdbminerService} from '../services/pdbminer.service'
-import {Pdb} from '../data/pdb'
+import {RcsbSearchResponse} from '../services/rcsb'
 import {FavoriteService} from '../services/favorite.service'
 import {PdbfocusService} from '../services/pdbfocus.service'
 import { AlertController } from '@ionic/angular/lazy';
 import { Capacitor } from '@capacitor/core';
 import { Keyboard } from '@capacitor/keyboard';
-import pv from 'bio-pv/bio-pv.min';
+import pv, { Structure, Viewer } from 'bio-pv/bio-pv.min';
 
 
 @Component({
@@ -20,30 +20,30 @@ import pv from 'bio-pv/bio-pv.min';
 /*
 ----The viewer to display molecules----
 */
-export class Tab1Page {
+export class Tab1Page implements OnInit {
   @ViewChildren('searchText') searchText;
   //attributes for this page
   windownWidth: number;
   windowHeight: number;
   //all our pdb information
-  structure:any;
+  structure:Structure;
   structureId = '4ubb';
   structureTitle;
   structureDesc;
   //used by protein viewer
-  viewer:any;
+  viewer:Viewer;
   //used for rcsb query
   searchQuery:string;
-  results
+  results:RcsbSearchResponse
   //for cycling pdbs? (probably a better way to do this)
-  currentPdb:number=1 ;
-  totalPdbs:number=1;
+  currentPdb=1 ;
+  totalPdbs=1;
   //keeps track if current protein is a favorite
   favorite:boolean;
   //keeps track if currently in loading mode
-  loading:boolean = false;
+  loading = false;
   //for a fix for search bar
-  popSearch:boolean = true;
+  popSearch = true;
   constructor(
     private favoriteService:FavoriteService, 
     private pdbminer:PdbminerService,
@@ -79,7 +79,7 @@ export class Tab1Page {
     if (Capacitor.isNativePlatform()) {
       Keyboard.hide()
     }
-    var results = await this.pdbminer.lookFor(this.searchQuery).then(response =>{
+    await this.pdbminer.lookFor(this.searchQuery).then(response =>{
         console.log(response)
         if(response == null){
           if(first){
@@ -133,7 +133,7 @@ export class Tab1Page {
   }
 
   cleanPDBInfo(info:string){
-   let infoArray = info.split(' ')
+   const infoArray = info.split(' ')
    infoArray.shift()
    let i
    let finalInfo =""
@@ -146,42 +146,41 @@ export class Tab1Page {
   }
 
   _removeDateFromTitle(title:string){
-    let titleArrray = title.split(' ')
+    const titleArrray = title.split(' ')
     console.log(titleArrray)
     titleArrray.splice(2,1)
     titleArrray.splice(3,1)
     console.log(titleArrray)
-    let newTitle =  titleArrray.join(" ")
+    const newTitle =  titleArrray.join(" ")
     return newTitle
   }
 
   async requestPDB(){
     this.loading = true 
-    var xhr = new XMLHttpRequest();
+    const xhr = new XMLHttpRequest();
     console.log('https://files.rcsb.org/view/'+  this.structureId +'.pdb')
 
     xhr.open('GET', 'https://files.rcsb.org/view/'+  this.structureId +'.pdb');
 
-    var self = this
-    xhr.onreadystatechange = await function() {
+    xhr.onreadystatechange = await (() => {
       if (xhr.readyState == 4) {
         try{
-          let splitResponse = xhr.responseText.split('\n')
+          const splitResponse = xhr.responseText.split('\n')
           //need to write a custom rebuilder
-          self.structureTitle = self._removeDateFromTitle(self.cleanPDBInfo(splitResponse[0]))
-          self.structureDesc = self.cleanPDBInfo(splitResponse[1])
+          this.structureTitle = this._removeDateFromTitle(this.cleanPDBInfo(splitResponse[0]))
+          this.structureDesc = this.cleanPDBInfo(splitResponse[1])
           //----
-          self.structure = pv.io.pdb(xhr.responseText);
-          self.preset();
-          self.loading = false
+          this.structure = pv.io.pdb(xhr.responseText);
+          this.preset();
+          this.loading = false
         }
         catch{
-          self.loading = false
+          this.loading = false
           console.log("broken")
-          self.presentNoInternet()
+          this.presentNoInternet()
         }
       }
-    }
+    })
     xhr.send()
     }
 
@@ -210,7 +209,7 @@ export class Tab1Page {
 
   preset() {
     this.viewer.clear();
-    var ligand = this.structure.select({rnames : ['RVP', 'SAH']});
+    const ligand = this.structure.select({rnames : ['RVP', 'SAH']});
     this.viewer.ballsAndSticks('ligand', ligand);
     this.viewer.cartoon('protein', this.structure);
     this.viewer.centerOn(this.structure);
@@ -222,7 +221,7 @@ export class Tab1Page {
       this.viewer.ballsAndSticks('structure', this.structure);
     }
     catch{
-      
+      // nothing to draw until a structure has loaded
     }
   }
   cartoon() {
@@ -231,6 +230,7 @@ export class Tab1Page {
       this.viewer.cartoon('structure', this.structure);
     }
     catch{
+      // nothing to draw until a structure has loaded
     }
   }
   lines() {
