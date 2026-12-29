@@ -3,6 +3,7 @@ appId: com.dylanriffle.perse.agent
 # Full-text search against RCSB, then pages through the results.
 - launchApp:
     clearState: true
+- setOrientation: LANDSCAPE_LEFT
 - extendedWaitUntil:
     visible: ".*4UBB.*"
     timeout: 30000

@@ -3,6 +3,7 @@ appId: com.dylanriffle.perse.agent
 # Adds a favorite, checks it survives a restart, opens it and deletes it.
 - launchApp:
     clearState: true
+- setOrientation: LANDSCAPE_LEFT
 - extendedWaitUntil:
     visible: ".*4UBB.*"
     timeout: 30000
@@ -13,6 +14,8 @@ appId: com.dylanriffle.perse.agent
 - extendedWaitUntil:
     visible: ".*4UBB.*"
     timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn: "Favorites tab"
 # iOS asks for tracking permission the first time the ad banner loads.
 - tapOn:

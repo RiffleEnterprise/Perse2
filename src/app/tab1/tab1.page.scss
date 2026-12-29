@@ -51,71 +51,87 @@ ion-content {
       transform: rotate(359deg);
     }
   }
-#searchText{
+// Landscape phone layout: search top left, controls in one column on the right,
+// description bottom left. Safe area insets keep them clear of the notch.
+#top-bar {
   position: absolute;
-  width:50vw;
-  top:1vh;
-  text-align: left;
-  left: 1vw;
+  top: 6px;
+  left: max(12px, env(safe-area-inset-left));
+  width: 52%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
-#options{
+#searchText {
+  flex: 1;
+  padding: 0;
+}
+#favorite {
+  margin: 0 0 0 auto;
+}
+#side {
   position: absolute;
-  width:23vw;
-  right:1vw;
-  top:1vh;
-  height:100%;
-  align-content: left;
-  align-items: left;
-  justify-content: left;
-  text-align: center;
+  top: 6px;
+  bottom: 6px;
+  right: max(12px, env(safe-area-inset-right));
+  width: 170px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
 }
-#navigate{
-  position: absolute;
-  width:23vw;
-  right:1vw;
-  bottom:-2vh;
-  align-content: left;
-  align-items: left;
-  justify-content: left;
-  text-align: center;
+.style-button {
+  flex: 0 1 44px;
+  min-height: 0;
+  margin: 0;
 }
-#next{
-  width:2vw;
-  margin: 1vw;
-}
-#prev{
-  width:2vw;
-  margin: 1vw;
-}
-#counter{
-  font-size: 2vw;
-  width: 6vw;
-  text-align: center;
-}
+#navigate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
 
-#info{
+  ion-button {
+    margin: 0;
+    width: 52px;
+  }
+}
+#counter {
   color: black;
-  align-content: center;
-  text-align: left;
+  font-size: 16px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.85);
+}
+#info {
   position: absolute;
-  bottom: 1vh;
-  left: 3vw;
-  width:30vw;
+  bottom: 8px;
+  left: max(12px, env(safe-area-inset-left));
+  width: min(38%, 340px);
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: black;
+  background: rgba(255, 255, 255, 0.85);
   pointer-events: none;
-}
-.parent-row {
-  align-items: left !important;
-  justify-content: left !important;
-}
-#navigate-row{
-  top: 5vh;
-  //bottom: 5vh;
-}
-#favorite{
-  position: absolute;
-  top:2vh;
-  text-align: left;
-  left: 51vw;
+
+  h1,
+  p {
+    margin: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  h1 {
+    font-size: 18px;
+    font-weight: 600;
+    -webkit-line-clamp: 2;
+  }
+  p {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.3;
+    -webkit-line-clamp: 4;
+  }
 }
 
 .loading{
