@@ -1,0 +1,27 @@
+appId: com.dylanriffle.perse.agent
+---
+# Opens the iOS share sheet with a picture of the structure and its RCSB link.
+- launchApp:
+    clearState: true
+- setOrientation: LANDSCAPE_LEFT
+- extendedWaitUntil:
+    visible: ".*4UBB.*"
+    timeout: 30000
+# the splash screen covers the app for 3s although its content is already "visible"
+- extendedWaitUntil:
+    visible: "never shown, just a pause"
+    timeout: 5000
+    optional: true
+- tapOn: "Share"
+# the first tap after a launch is sometimes ignored in the simulator
+- runFlow:
+    when:
+      notVisible: "Copy"
+    commands:
+      - tapOn:
+          text: "Share"
+          optional: true
+- extendedWaitUntil:
+    visible: "Copy"
+    timeout: 15000
+- takeScreenshot: share-sheet

@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, HostBinding, NgZone } from '@angular/core';
 import {FavoriteService} from '../services/favorite.service'
 import {PdbfocusService} from '../services/pdbfocus.service'
+import {OpenFileService} from '../services/open-file.service'
 import { Router } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
 import { AdMob, BannerAdPluginEvents, BannerAdPosition } from '@capacitor-community/admob';
@@ -27,7 +28,8 @@ export class Tab2Page {
     private pdbFocusService:PdbfocusService,
     private router:Router,
     private platform:Platform,
-    private zone:NgZone)
+    private zone:NgZone,
+    private openFile:OpenFileService)
     {
       this.platform.ready().then(() => this.setupAdMob());
     }
@@ -63,6 +65,7 @@ export class Tab2Page {
     this.empty = this.favorites.length == 0
   }
   load(favorite){
+    this.openFile.close()
     this.pdbFocusService.setFocus(favorite.id)
     this.router.navigate(['tabs/tab1'])
   }

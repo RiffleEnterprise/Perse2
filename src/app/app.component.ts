@@ -1,4 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
+import { OpenFileService } from './services/open-file.service';
 
 @Component({
     selector: 'app-root',
@@ -7,4 +9,10 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class AppComponent {}
+export class AppComponent {
+  constructor(openFile: OpenFileService) {
+    if (Capacitor.isNativePlatform()) {
+      openFile.listen();
+    }
+  }
+}

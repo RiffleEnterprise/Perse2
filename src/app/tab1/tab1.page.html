@@ -15,11 +15,15 @@
     <ion-button class="style-button" (click)="lines()" color="tertiary">Lines</ion-button>
     <ion-button class="style-button" (click)="spheres()" color="tertiary">Spheres</ion-button>
     <ion-button class="style-button" (click)="ballsAndSticks()" color="tertiary">Balls and Sticks</ion-button>
-    <div id="navigate">
-      <ion-button color="tertiary" id="next" aria-label="Previous result" (click)="prevPdb()">&lt;</ion-button>
-      <span id="counter">{{currentPdb}}/{{totalPdbs}}</span>
-      <ion-button color="tertiary" (click)="this.nextPdb()" id="prev" aria-label="Next result">&gt;</ion-button>
-    </div>
+    @if (local) {
+      <ion-button class="style-button" id="close-file" (click)="closeFile()" color="medium">Close file</ion-button>
+    } @else {
+      <div id="navigate">
+        <ion-button color="tertiary" id="next" aria-label="Previous result" (click)="prevPdb()">&lt;</ion-button>
+        <span id="counter">{{currentPdb}}/{{totalPdbs}}</span>
+        <ion-button color="tertiary" (click)="this.nextPdb()" id="prev" aria-label="Next result">&gt;</ion-button>
+      </div>
+    }
   </div>
 
   @if (structureTitle || structureDesc) {
@@ -34,12 +38,17 @@
         <ion-searchbar placeholder="Protein Name or pdb ID" color = "tertiary" animated [(ngModel)]="searchQuery"
         (keyup.enter)="search($event,true)" id="searchText"></ion-searchbar>
       }
-      @if (!favorite) {
-        <ion-button (click)="addFavorite()" aria-label="Add to favorites" color = "tertiary" id="favorite">
+      <ion-button (click)="share()" aria-label="Share" color="tertiary" id="share"
+        [disabled]="sharing || (!local && !loadedId)">
+        <ion-icon name="share-outline"></ion-icon>
+      </ion-button>
+      @if (!local && !favorite) {
+        <ion-button (click)="addFavorite()" aria-label="Add to favorites" color = "tertiary" id="favorite"
+          [disabled]="loadedId !== structureId">
           <ion-icon  name="heart-outline"></ion-icon>
         </ion-button>
       }
-      @if (favorite) {
+      @if (!local && favorite) {
         <ion-button (click)="removeFavorite()" aria-label="Remove from favorites" color = "tertiary"  id="favorite">
           <ion-icon  name="heart-sharp"></ion-icon>
         </ion-button>

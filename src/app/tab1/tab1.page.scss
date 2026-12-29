@@ -57,7 +57,7 @@ ion-content {
   position: absolute;
   top: 6px;
   left: max(12px, env(safe-area-inset-left));
-  width: 52%;
+  width: 58%;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -66,8 +66,15 @@ ion-content {
   flex: 1;
   padding: 0;
 }
-#favorite {
+#share {
   margin: 0 0 0 auto;
+}
+#favorite {
+  margin: 0;
+}
+// pushed to the bottom, where the result pager sits otherwise
+#close-file {
+  margin-top: auto;
 }
 #side {
   position: absolute;

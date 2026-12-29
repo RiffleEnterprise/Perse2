@@ -1,14 +1,20 @@
-import { Component, OnInit, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { Platform } from '@ionic/angular/lazy';
 import {PdbminerService} from '../services/pdbminer.service'
 import {RcsbSearchResponse} from '../services/rcsb'
 import {FavoriteService} from '../services/favorite.service'
 import {PdbfocusService} from '../services/pdbfocus.service'
+import {PdbStoreService, PdbUnavailableError} from '../services/pdb-store.service'
+import {LocalStructure, OpenFileService} from '../services/open-file.service'
+import {ShareService} from '../services/share.service'
+import { Subscription } from 'rxjs';
 import { AlertController } from '@ionic/angular/lazy';
 import { Capacitor } from '@capacitor/core';
 import { Keyboard } from '@capacitor/keyboard';
 import pv, { Structure, Viewer } from 'bio-pv/bio-pv.min';
 
+// bio-pv's initial camera distance
+const DEFAULT_ZOOM = 50
 
 @Component({
     selector: 'app-tab1',
@@ -20,7 +26,7 @@ import pv, { Structure, Viewer } from 'bio-pv/bio-pv.min';
 /*
 ----The viewer to display molecules----
 */
-export class Tab1Page implements OnInit {
+export class Tab1Page implements OnInit, OnDestroy {
   @ViewChildren('searchText') searchText;
   //attributes for this page
   windownWidth: number;
@@ -44,12 +50,25 @@ export class Tab1Page implements OnInit {
   loading = false;
   //for a fix for search bar
   popSearch = true;
+  //the .pdb file on screen, when it is not an RCSB structure
+  local:LocalStructure = null
+  //id of the structure in structure/structureTitle, once it has loaded
+  loadedId:string = null
+  sharing = false
+  private loadedText:string
+  private loadSequence = 0
+  //what was on screen before a file was opened
+  private beforeFile:{ structure:Structure, title, desc }
+  private openFileSubscription:Subscription
   constructor(
     private favoriteService:FavoriteService, 
     private pdbminer:PdbminerService,
     private platform:Platform,
     private pdbFocusService:PdbfocusService,
-    private alertController: AlertController
+    private alertController: AlertController,
+    private pdbStore:PdbStoreService,
+    private openFile:OpenFileService,
+    private shareService:ShareService
     ){}
   
   ngOnInit(){
@@ -62,11 +81,108 @@ export class Tab1Page implements OnInit {
     this.viewer = pv.Viewer(document.getElementById('viewer'), 
     { quality : 'high', width: this.windownWidth, height : this.windowHeight-this.windowHeight*0.07,
       antialias : true, outline : outlineBool});
+    this.openFileSubscription = this.openFile.current.subscribe(file => {
+      if(file){
+        this._showFile(file)
+      }
+      else if(this.local){
+        this._leaveFile()
+      }
+    })
+  }
+
+  ngOnDestroy(){
+    this.openFileSubscription.unsubscribe()
+  }
+
+  closeFile(){
+    this.openFile.close()
+  }
+
+  private _showFile(file:LocalStructure){
+    if(!this.local){
+      this.beforeFile = { structure: this.structure, title: this.structureTitle,
+        desc: this.structureDesc }
+    }
+    // a download that is still running must not draw over the file
+    this.loadSequence++
+    this.loading = false
+    this.local = file
+    this.structure = file.structure
+    this.structureTitle = file.title
+    this.structureDesc = `Opened from ${file.fileName}`
+    try{
+      if(file.hasBackbone){
+        this.preset()
+      }
+      else{
+        this.ballsAndSticks()
+        this.viewer.centerOn(this.structure)
+      }
+      this.viewer.autoZoom()
+    }
+    catch(error){
+      console.log(error)
+      this.closeFile()
+      this.openFile.fail(`${file.fileName} could not be displayed.`)
+    }
+  }
+
+  private _leaveFile(){
+    const before = this.beforeFile
+    this.local = null
+    this.viewer.clear()
+    // opening the file zoomed to fit it; go back to the viewer's starting zoom
+    this.viewer.setZoom(DEFAULT_ZOOM)
+    this.structure = before.structure
+    this.structureTitle = before.title
+    this.structureDesc = before.desc
+    if(before.structure && this.loadedId === this.structureId){
+      this.preset()
+      this.viewer.requestRedraw()
+    }
+    else{
+      this.requestPDB()
+    }
+  }
+
+  async share(){
+    if(this.sharing){
+      return
+    }
+    this.sharing = true
+    try{
+      // draw the current view before reading the canvas back
+      this.viewer.requestRedraw()
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      const id = this.local ? undefined : this.loadedId
+      await this.shareService.share({
+        canvas: document.querySelector<HTMLCanvasElement>('#viewer canvas'),
+        title: id ? `${this.structureTitle} (PDB ${id.toUpperCase()})` : this.structureTitle,
+        id,
+        fileName: id ?? this.local.fileName.replace(/\.[^.]*$/, '')
+      })
+    }
+    catch(error){
+      console.log(error)
+      const alert = await this.alertController.create({
+        header: 'Can\u2019t Share',
+        message: 'The picture of this structure could not be shared.',
+        buttons: ['OK']
+      })
+      await alert.present()
+    }
+    finally{
+      this.sharing = false
+    }
   }
 
   async ionViewWillEnter(){
     this.structureId = await this.pdbFocusService.getFocus()
-    await this.requestPDB()
+    // an open file stays on screen across tab switches
+    if(!this.local){
+      await this.requestPDB()
+    }
     await this.favoriteService.ready
     this._checkIfCurrentIsFavorite()
   }
@@ -90,7 +206,9 @@ export class Tab1Page implements OnInit {
             this.loading = false
             this.presentNoProtein()
           }
+          return
         }
+        this.openFile.close()
         this.results = response
         this.totalPdbs = this.results.result_set.length
         this.currentPdb = 1
@@ -98,8 +216,6 @@ export class Tab1Page implements OnInit {
         this._checkIfCurrentIsFavorite()
         this.pdbFocusService.setFocus(this.structureId)
         this.requestPDB()
-        this.preset()
-        this.loading = false
       }
       ,err =>{
         console.log(err)
@@ -157,33 +273,41 @@ export class Tab1Page implements OnInit {
   }
 
   async requestPDB(){
-    this.loading = true 
-    const xhr = new XMLHttpRequest();
-    console.log('https://files.rcsb.org/view/'+  this.structureId +'.pdb')
-
-    xhr.open('GET', 'https://files.rcsb.org/view/'+  this.structureId +'.pdb');
-
-    xhr.onreadystatechange = await (() => {
-      if (xhr.readyState == 4) {
-        try{
-          const splitResponse = xhr.responseText.split('\n')
-          //need to write a custom rebuilder
-          this.structureTitle = this._removeDateFromTitle(this.cleanPDBInfo(splitResponse[0]))
-          this.structureDesc = this.cleanPDBInfo(splitResponse[1])
-          //----
-          this.structure = pv.io.pdb(xhr.responseText);
-          this.preset();
-          this.loading = false
-        }
-        catch{
-          this.loading = false
-          console.log("broken")
-          this.presentNoInternet()
-        }
+    const id = this.structureId
+    const sequence = ++this.loadSequence
+    this.loading = true
+    try{
+      // favorites load from the copy on the device
+      const text = await this.pdbStore.read(id) ?? await this.pdbStore.download(id)
+      if(sequence !== this.loadSequence){
+        return
       }
-    })
-    xhr.send()
+      const lines = text.split('\n')
+      //need to write a custom rebuilder
+      this.structureTitle = this._removeDateFromTitle(this.cleanPDBInfo(lines[0]))
+      this.structureDesc = this.cleanPDBInfo(lines[1])
+      //----
+      this.structure = pv.io.pdb(text);
+      this.preset();
+      this.loadedId = id
+      this.loadedText = text
+      this.loading = false
+      this.favoriteService.saveLocalCopy(id, text)
     }
+    catch(error){
+      if(sequence !== this.loadSequence){
+        return
+      }
+      console.log(error)
+      this.loading = false
+      if(error instanceof PdbUnavailableError){
+        this.presentNoProtein()
+      }
+      else{
+        this.presentNoInternet()
+      }
+    }
+  }
 
   nextPdb(){
     if(this.currentPdb < this.totalPdbs){
@@ -192,7 +316,6 @@ export class Tab1Page implements OnInit {
       this._checkIfCurrentIsFavorite()
       this.pdbFocusService.setFocus(this.structureId)
       this.requestPDB()
-      this.preset()
     }
     this._checkIfCurrentIsFavorite()
   }
@@ -203,7 +326,6 @@ export class Tab1Page implements OnInit {
       this._checkIfCurrentIsFavorite()
       this.pdbFocusService.setFocus(this.structureId)
       this.requestPDB()
-      this.preset()
     }
     this._checkIfCurrentIsFavorite()
   }
@@ -259,7 +381,8 @@ export class Tab1Page implements OnInit {
     this.favoriteService.addFavorite({
       id: this.structureId,
       title: this.structureTitle,
-      desc: this.structureDesc})
+      desc: this.structureDesc},
+      this.loadedId === this.structureId ? this.loadedText : undefined)
   }
 
   removeFavorite(){

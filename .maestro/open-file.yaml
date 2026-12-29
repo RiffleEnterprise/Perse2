@@ -1,0 +1,36 @@
+appId: com.dylanriffle.perse.agent
+---
+# Hands a .pdb file to the app, then closes it again. Run with the fixture's absolute path:
+#   maestro test -e PDB_FILE="$PWD/.maestro/fixtures/peptide.pdb" .maestro/open-file.yaml
+# The path must not contain spaces, so copy the fixture elsewhere first if it does.
+- launchApp:
+    clearState: true
+- setOrientation: LANDSCAPE_LEFT
+- extendedWaitUntil:
+    visible: ".*4UBB.*"
+    timeout: 30000
+# the splash screen covers the app for 3s although its content is already "visible"
+- extendedWaitUntil:
+    visible: "never shown, just a pause"
+    timeout: 5000
+    optional: true
+- openLink: file://${PDB_FILE}
+# iOS may ask before handing the file over
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible: ".*PERSE TEST PEPTIDE.*"
+    timeout: 15000
+- assertNotVisible: "Add to favorites"
+- takeScreenshot: opened-file
+- tapOn: "Close file"
+- runFlow:
+    when:
+      visible: "Close file"
+    commands:
+      - tapOn: "Close file"
+- extendedWaitUntil:
+    visible: ".*4UBB.*"
+    timeout: 15000
+- assertVisible: "Add to favorites"

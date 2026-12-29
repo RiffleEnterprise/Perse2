@@ -10,6 +10,9 @@ declare module 'bio-pv/bio-pv.min' {
     cartoon(name: string, structure: Structure): void;
     lines(name: string, structure: Structure): void;
     spheres(name: string, structure: Structure): void;
+    autoZoom(): void;
+    setZoom(zoom: number): void;
+    requestRedraw(): void;
   }
   const pv: {
     Viewer(element: HTMLElement, options: {
