@@ -4,6 +4,7 @@ declare module 'bio-pv/bio-pv.min' {
     select(query: { rnames: string[] }): Structure;
   }
   export interface Viewer {
+    resize(width:number, height:number): void;
     clear(): void;
     centerOn(structure: Structure): void;
     ballsAndSticks(name: string, structure: Structure): void;

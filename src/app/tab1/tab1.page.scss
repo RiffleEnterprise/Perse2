@@ -55,7 +55,8 @@ ion-content {
 // description bottom left. Safe area insets keep them clear of the notch.
 #top-bar {
   position: absolute;
-  top: 6px;
+  // an iPad keeps its status bar in landscape
+  top: calc(env(safe-area-inset-top, 0px) + 6px);
   left: max(12px, env(safe-area-inset-left));
   width: 58%;
   display: flex;
@@ -78,7 +79,8 @@ ion-content {
 }
 #side {
   position: absolute;
-  top: 6px;
+  // an iPad keeps its status bar in landscape
+  top: calc(env(safe-area-inset-top, 0px) + 6px);
   bottom: 6px;
   right: max(12px, env(safe-area-inset-right));
   width: 170px;
@@ -155,5 +157,36 @@ ion-content {
   }
   to {
     transform: rotate(359deg);
+  }
+}
+// Portrait: search across the top, controls in a two column block along the
+// bottom, description just above them.
+@media (orientation: portrait) {
+  #top-bar {
+    top: calc(env(safe-area-inset-top, 0px) + 6px);
+    right: 12px;
+    width: auto;
+  }
+  #side {
+    top: auto;
+    bottom: 8px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 44px;
+    gap: 8px;
+  }
+  #navigate,
+  #close-file {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  #info {
+    // clear of the three 44px control rows and their gaps
+    bottom: 164px;
+    right: 12px;
+    width: auto;
   }
 }

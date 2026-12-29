@@ -15,3 +15,24 @@ describe('PdbminerService', () => {
     expect(await result).toEqual({ result_set: [{ identifier: '1ZNI' }] });
   });
 });
+
+describe('PdbminerService failures', () => {
+  function search() {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const result = TestBed.inject(PdbminerService).lookFor('insulin');
+    const req = TestBed.inject(HttpTestingController).expectOne(r => r.url.includes('rcsbsearch'));
+    return { result, req };
+  }
+
+  it('resolves null when nothing matches', async () => {
+    const { result, req } = search();
+    req.flush(null, { status: 204, statusText: 'No Content' });
+    expect(await result).toBeNull();
+  });
+
+  it('rejects when offline, so it is not reported as "not found"', async () => {
+    const { result, req } = search();
+    req.error(new ProgressEvent('error'));
+    await expect(result).rejects.toMatchObject({ status: 0 });
+  });
+});

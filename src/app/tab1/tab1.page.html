@@ -36,7 +36,7 @@
   <div id="top-bar" slot="fixed">
       @if (popSearch) {
         <ion-searchbar placeholder="Protein Name or pdb ID" color = "tertiary" animated [(ngModel)]="searchQuery"
-        (keyup.enter)="search($event,true)" id="searchText"></ion-searchbar>
+        (keyup.enter)="search()" id="searchText"></ion-searchbar>
       }
       <ion-button (click)="share()" aria-label="Share" color="tertiary" id="share"
         [disabled]="sharing || (!local && !loadedId)">

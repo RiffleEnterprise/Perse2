@@ -1,6 +1,12 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-title>Favorites</ion-title>
+    <ion-buttons slot="end">
+      @if (consent.privacyOptionsRequired) {
+        <ion-button (click)="consent.showPrivacyOptions()">Privacy Choices</ion-button>
+      }
+      <ion-button [href]="privacyPolicyUrl" target="_blank">Privacy Policy</ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 

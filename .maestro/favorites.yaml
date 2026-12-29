@@ -37,5 +37,10 @@ appId: com.dylanriffle.perse.agent
     visible: ".*4UBB.*"
     timeout: 30000
 - tapOn: "Favorites tab"
+# the ad banner loads late and pushes the list down, so let it arrive before tapping
+- extendedWaitUntil:
+    visible: "never shown, just a pause"
+    timeout: 5000
+    optional: true
 - tapOn: "Delete favorite"
 - assertVisible: "You Don't Have Any Favorites"

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { Platform } from '@ionic/angular/lazy';
 import {PdbminerService} from '../services/pdbminer.service'
 import {RcsbSearchResponse} from '../services/rcsb'
@@ -89,6 +89,26 @@ export class Tab1Page implements OnInit, OnDestroy {
         this._leaveFile()
       }
     })
+  }
+
+  // the 3D viewer has a fixed pixel size, so follow rotation. Only width changes
+  // count: the keyboard changes the height and must not resize the viewer
+  @HostListener('window:resize')
+  onResize(){
+    const width = this.platform.width()
+    if(width === this.windownWidth){
+      return
+    }
+    this.windownWidth = width
+    this.windowHeight = this.platform.height()
+    this.viewer.resize(width, this.windowHeight - this.windowHeight*0.07)
+    if(this.local){
+      this.viewer.autoZoom()
+    }
+    else{
+      this._fitZoom()
+    }
+    this.viewer.requestRedraw()
   }
 
   ngOnDestroy(){
@@ -191,21 +211,16 @@ export class Tab1Page implements OnInit, OnDestroy {
     this._checkIfCurrentIsFavorite()
   }
 
-  async search(event,first){
+  async search(){
     this.loading = true
     if (Capacitor.isNativePlatform()) {
       Keyboard.hide()
     }
     await this.pdbminer.lookFor(this.searchQuery).then(response =>{
         console.log(response)
-        if(response == null){
-          if(first){
-            setTimeout(() => {this.search(event,false)}, 3000);
-          }
-          else{
-            this.loading = false
-            this.presentNoProtein()
-          }
+        if(!response?.result_set?.length){
+          this.loading = false
+          this.presentNoProtein()
           return
         }
         this.openFile.close()
@@ -219,11 +234,15 @@ export class Tab1Page implements OnInit, OnDestroy {
       }
       ,err =>{
         console.log(err)
-        if(err.status == 400){
+        this.loading = false
+        if(err.status === 400){
           this.presentNoProtein()
         }
-        else{
+        else if(err.status === 0){
           this.presentNoInternet()
+        }
+        else{
+          this.presentSearchUnavailable()
         }
       });
       this._popSearch()
@@ -336,6 +355,15 @@ export class Tab1Page implements OnInit, OnDestroy {
     this.viewer.ballsAndSticks('ligand', ligand);
     this.viewer.cartoon('protein', this.structure);
     this.viewer.centerOn(this.structure);
+    if(this.windowHeight > this.windownWidth){
+      this._fitZoom()
+    }
+  }
+
+  // the default zoom suits a wide screen; a tall one is narrower, so stand
+  // further back by the same ratio
+  private _fitZoom(){
+    this.viewer.setZoom(DEFAULT_ZOOM * Math.max(1, this.windowHeight / this.windownWidth))
   }
 
   ballsAndSticks() {
@@ -404,10 +432,19 @@ export class Tab1Page implements OnInit, OnDestroy {
     console.log('onDidDismiss resolved with role', role);
   }
 
+  async presentSearchUnavailable () {
+    const alert = await this.alertController.create({
+      header: 'Search Unavailable',
+      message: 'RCSB is not responding. Please try again later.',
+      buttons: ['OK']
+    });
+    await alert.present();
+  }
+
   async presentNoProtein () {
     const alert = await this.alertController.create({
       header: 'Protein Not Found',
-      message: 'Your protein can no be found in the RCSB database.',
+      message: 'Your protein cannot be found in the RCSB database.',
       buttons: ['OK']
     });
     await alert.present();
