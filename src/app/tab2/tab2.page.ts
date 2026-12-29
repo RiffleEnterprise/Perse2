@@ -60,6 +60,7 @@ export class Tab2Page {
     console.log(favorite)
     this.favoriteService.removeFavorite(favorite)
     this.favorites = this.favoriteService.getFavorites()
+    this.empty = this.favorites.length == 0
   }
   load(favorite){
     this.pdbFocusService.setFocus(favorite.id)

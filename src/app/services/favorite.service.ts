@@ -9,15 +9,17 @@ import { Storage } from '@ionic/storage-angular';
 export class FavoriteService {
   _storage
   favorites
+  /** Resolves once the saved favorites have been read. */
+  readonly ready: Promise<void>
   constructor(private storage:Storage) {
-    this.init();
+    this.ready = this.init();
   }
 
   async init() {
     // If using, define drivers here: await this.storage.defineDriver(/*...*/);
     const storage = await this.storage.create();
     this._storage = storage;
-    this.loadData()
+    await this.loadData()
   }
 
   getFavorites(){
@@ -25,7 +27,8 @@ export class FavoriteService {
   }
 
   favoritesContains(favorite){
-    return ((this.favorites || []).some(elm => {return JSON.stringify(elm) === JSON.stringify(favorite)}))
+    // by id only: the title and description are not known until the structure has downloaded
+    return ((this.favorites || []).some(elm => elm.id === favorite.id))
   }
 
   async loadData(){
@@ -41,7 +44,7 @@ export class FavoriteService {
 
   addFavorite(favorite){
 
-    if(!this.favorites.includes(favorite)){
+    if(!this.favoritesContains(favorite)){
       this.favorites.push(favorite)
       this._storage.set('favorites',this.favorites)
     }

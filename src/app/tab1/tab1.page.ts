@@ -67,7 +67,8 @@ export class Tab1Page implements OnInit {
   async ionViewWillEnter(){
     this.structureId = await this.pdbFocusService.getFocus()
     await this.requestPDB()
-    await this._checkIfCurrentIsFavorite()
+    await this.favoriteService.ready
+    this._checkIfCurrentIsFavorite()
   }
 
   ionViewDidEnter(){

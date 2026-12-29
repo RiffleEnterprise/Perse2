@@ -14,13 +14,23 @@ appId: com.dylanriffle.perse.agent
 - extendedWaitUntil:
     visible: ".*4UBB.*"
     timeout: 30000
-- waitForAnimationToEnd:
+# the splash screen covers the app for 3s although its content is already "visible"
+- extendedWaitUntil:
+    visible: "never shown, just a pause"
     timeout: 5000
+    optional: true
+- assertVisible: "Remove from favorites"
 - tapOn: "Favorites tab"
 # iOS asks for tracking permission the first time the ad banner loads.
 - tapOn:
     text: "Ask App Not to Track"
     optional: true
+# the first tap after a launch is sometimes ignored in the simulator
+- runFlow:
+    when:
+      notVisible: "View favorite"
+    commands:
+      - tapOn: "Favorites tab"
 - assertVisible: ".*DNA POLYMERASE BETA.*"
 - tapOn: "View favorite"
 - extendedWaitUntil:
